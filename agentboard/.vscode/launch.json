@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. agentboard on demo data",
+      "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/app.py",
+      "args": ["--runs", "demo/runs"], "console": "integratedTerminal"
+    },
+    {
+      "name": "2. agentboard on my agentregress runs",
+      "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/app.py",
+      "args": ["--runs", "C:\\Users\\aravi\\Desktop\\agentregress\\runs"], "console": "integratedTerminal"
+    },
+    {
+      "name": "3. tests",
+      "type": "debugpy", "request": "launch", "module": "pytest", "args": ["-q"], "console": "integratedTerminal"
+    }
+  ]
+}

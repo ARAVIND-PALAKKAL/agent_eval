@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgentCI</title>
+<style>body{font:16px system-ui;max-width:760px;margin:40px auto;padding:0 16px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}button{padding:8px 14px;margin-right:8px}#out{overflow-x:auto}</style>
+<h1>AgentCI</h1><p>Did your new prompt or model make the agent worse, or is it just random variation?</p>
+<p><label>Baseline run (.jsonl) <input type="file" id="a"></label></p><p><label>New run (.jsonl) <input type="file" id="b"></label></p>
+<p><label>Allowed drop <input id="m" type="number" value="0.1" step="0.01" min="0.01" max="0.99"></label></p>
+<button id="go">Compare</button><button id="demo">Try demo</button><div id="out" aria-live="polite"></div>
+<script>
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+async function run(baseline,candidate){
+ const r=await fetch('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseline,candidate,margin:+$('m').value})});
+ const d=await r.json(); if(!r.ok) throw new Error(d.error);
+ const pc=x=>x===undefined?'':(100*x).toFixed(1);
+ $('out').innerHTML=`<h2>${d.verdict}</h2><table><tr><th>Scenario<th>Baseline<th>New<th>Change (points, 95% interval)<th>Verdict</tr>`+d.scenarios.map(s=>`<tr><td>${esc(s.name)}<td>${s.baseline??''}<td>${s.candidate??''}<td>${s.note??`${pc(s.diff)} [${pc(s.low)}, ${pc(s.high)}]`}<td>${s.verdict}</tr>`).join('')+'</table>';
+}
+const safe=f=>f().catch(e=>$('out').textContent=e.message);
+$('go').onclick=()=>safe(async()=>{if(!$('a').files[0]||!$('b').files[0])throw new Error('Choose both files');await run(await $('a').files[0].text(),await $('b').files[0].text())});
+$('demo').onclick=()=>safe(async()=>{const g=async f=>(await fetch('/samples/'+f)).text();await run(await g('baseline.jsonl'),await g('new.jsonl'))});
+</script>

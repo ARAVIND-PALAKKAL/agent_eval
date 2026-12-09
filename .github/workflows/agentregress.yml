@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    paths:
+      - 'agentregress/**'
+      - '.github/workflows/agentregress.yml'
+  pull_request:
+    paths:
+      - 'agentregress/**'
+      - '.github/workflows/agentregress.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agentregress
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest
+
+  # The point of the project, as a pipeline: gate a change on a statistical comparison.
+  #
+  # Baseline runs are produced fresh on the base branch's code and compared with runs from
+  # the PR's code. Here both sides use the simulated agent so the example is runnable
+  # without a model; with a real agent, replace `agentregress sim` by `agentregress run`
+  # (or scripts/run_ollama.py on a self-hosted runner with Ollama).
+  regression-gate-demo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agentregress
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Baseline
+        run: agentregress sim --version main --n 30 --out runs/baseline.jsonl --fresh
+      - name: Candidate (unchanged agent, different random seed)
+        run: agentregress sim --version pr --n 30 --seed 1 --out runs/candidate.jsonl --fresh
+      - name: Compare
+        run: |
+          agentregress compare runs/baseline.jsonl runs/candidate.jsonl \
+            --margin 0.08 --markdown "$GITHUB_STEP_SUMMARY" --json runs/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-report
+          path: runs/report.json

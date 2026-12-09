@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentboard - agent regression results</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to results</a>
+<header class="top">
+  <div>
+    <h1>agentboard</h1>
+    <p class="muted" id="folder">Agent regression results</p>
+  </div>
+  <form class="pickers" id="pickers" aria-label="Choose runs">
+    <label>Run <select id="runA"></select></label>
+    <label>Compare with <select id="runB"><option value="">Nothing</option></select></label>
+  </form>
+</header>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<main id="main" tabindex="-1">
+  <div id="banner" role="alert" hidden></div>
+  <div id="content"></div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-head">
+    <h2 id="dlgTitle"></h2>
+    <button type="button" id="dlgClose" class="btn">Close</button>
+  </div>
+  <div id="dlgBody"></div>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
